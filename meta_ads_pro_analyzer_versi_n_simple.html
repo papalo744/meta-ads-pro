@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MetaAds Pro Analyzer</title>
+    <!-- Tailwind CSS (Framework de diseño) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Animaciones personalizadas */
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        .animate-slide-up { animation: slideUp 0.5s ease-out forwards; }
+        
+        /* Ocultar elementos */
+        .hidden-view { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-slate-900 text-white flex flex-col shadow-xl z-10 shrink-0">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-700">
+            <i data-lucide="target" class="w-8 h-8 text-blue-400"></i>
+            <h1 class="text-xl font-bold tracking-tight">MetaAds <span class="text-blue-400">Pro</span></h1>
+        </div>
+        <nav class="flex-1 py-6 px-4 space-y-2">
+            <button id="nav-analyzer" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-blue-600 text-white shadow-md">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="font-medium">Analizador de Ads</span>
+            </button>
+            <button id="nav-updates" class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 text-slate-300">
+                <i data-lucide="newspaper" class="w-5 h-5"></i>
+                <span class="font-medium">Actualizaciones</span>
+            </button>
+        </nav>
+        <div class="p-6 text-xs text-slate-500 border-t border-slate-800">
+            <p>Potenciado por IA Avanzada</p>
+            <p>© 2026 MetaAds Pro</p>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 overflow-y-auto flex flex-col">
+        <header class="bg-white border-b border-slate-200 px-8 py-5 shadow-sm sticky top-0 z-0">
+            <h2 id="header-title" class="text-2xl font-bold text-slate-800">Analizador de Creatividades IA</h2>
+            <p id="header-desc" class="text-sm text-slate-500 mt-1">Sube tu imagen o video y descubre la probabilidad de que sea un anuncio ganador.</p>
+        </header>
+
+        <div class="p-8 flex-1">
+            
+            <!-- VISTA: ACTUALIZACIONES -->
+            <div id="view-updates" class="hidden-view grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in">
+                <!-- Se inyectarán dinámicamente con JS -->
+            </div>
+
+            <!-- VISTA: ANALIZADOR -->
+            <div id="view-analyzer" class="max-w-5xl mx-auto w-full animate-fade-in">
+                
+                <!-- Contenedor Principal Analizador -->
+                <div id="analyzer-main-container" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-8 md:p-12">
+                        <div class="text-center mb-8">
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2">Auditoría de Creatividades</h3>
+                            <p class="text-slate-500">Sube el arte de tu anuncio (JPG, PNG, MP4) y nuestra IA predictiva evaluará su potencial de rendimiento en el ecosistema de Meta.</p>
+                        </div>
+
+                        <!-- Estado 1: Subir Archivo -->
+                        <div id="upload-state" class="border-2 border-dashed border-blue-300 rounded-xl bg-blue-50/50 p-12 text-center cursor-pointer hover:bg-blue-50 transition-colors flex flex-col items-center justify-center group">
+                            <input type="file" id="file-input" class="hidden" accept="image/*,video/mp4,video/quicktime">
+                            <div class="bg-white p-4 rounded-full shadow-sm mb-4 group-hover:scale-110 transition-transform">
+                                <i data-lucide="upload-cloud" class="w-10 h-10 text-blue-500"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-slate-700 mb-1">Haz clic para subir o arrastra tu archivo aquí</h4>
+                            <p class="text-sm text-slate-500">Soporta Imágenes (JPG, PNG) y Videos (MP4) hasta 50MB</p>
+                        </div>
+
+                        <!-- Estado 2: Previsualización -->
+                        <div id="preview-state" class="hidden-view animate-fade-in">
+                            <div class="relative rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center aspect-video max-h-96 w-full mb-6 border border-slate-200">
+                                <img id="preview-img" src="" alt="Preview" class="hidden-view object-contain w-full h-full">
+                                <video id="preview-video" src="" class="hidden-view object-contain w-full h-full" controls></video>
+                                <div class="absolute top-4 left-4 bg-black/70 backdrop-blur-sm text-white px-3 py-1.5 rounded-md text-xs font-medium flex items-center gap-2">
+                                    <i id="preview-icon" data-lucide="image" class="w-4 h-4"></i>
+                                    <span id="preview-filename">archivo.jpg</span>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-4 justify-center">
+                                <button id="btn-reset" class="px-6 py-3 rounded-lg font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors">
+                                    Cambiar archivo
+                                </button>
+                                <button id="btn-analyze" class="px-8 py-3 rounded-lg font-bold text-white bg-blue-600 hover:bg-blue-700 transition-colors flex items-center gap-2 shadow-lg shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed">
+                                    <i id="icon-zap" data-lucide="zap" class="w-5 h-5"></i>
+                                    <i id="icon-loader" data-lucide="loader-2" class="w-5 h-5 animate-spin hidden-view"></i>
+                                    <span id="text-analyze">Generar Diagnóstico</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Error Banner -->
+                        <div id="error-banner" class="hidden-view mt-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded flex items-start gap-3">
+                            <i data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                            <p id="error-text">Ocurrió un error.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estado 3: Resultados -->
+                <div id="results-state" class="hidden-view animate-slide-up pb-12">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-slate-800">Reporte de Creatividad</h3>
+                        <button id="btn-analyze-another" class="text-sm font-medium text-blue-600 hover:text-blue-800 bg-blue-50 px-4 py-2 rounded-lg transition-colors">
+                            Analizar otro anuncio
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Columna Izquierda: Probabilidad -->
+                        <div class="lg:col-span-1 space-y-6">
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center">
+                                <h4 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-6 text-center">Probabilidad de Éxito</h4>
+                                
+                                <!-- Radial Progress -->
+                                <div class="relative w-48 h-48 flex items-center justify-center">
+                                    <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" fill="transparent" stroke="#e2e8f0" stroke-width="8"></circle>
+                                        <circle id="radial-progress" cx="50" cy="50" r="40" fill="transparent" stroke="#22c55e" stroke-width="8" stroke-dasharray="251.2" stroke-dashoffset="251.2" class="transition-all duration-1000 ease-out"></circle>
+                                    </svg>
+                                    <div class="absolute flex flex-col items-center">
+                                        <span id="result-score" class="text-5xl font-black text-slate-800">0%</span>
+                                        <span class="text-xs font-medium text-slate-500 mt-1">WIN RATE</span>
+                                    </div>
+                                </div>
+
+                                <p id="result-score-text" class="text-center mt-6 text-sm text-slate-600 font-medium"></p>
+                            </div>
+
+                            <div class="bg-slate-900 rounded-2xl shadow-sm overflow-hidden aspect-square border border-slate-800 flex items-center justify-center relative">
+                                <img id="result-preview-img" src="" class="hidden-view object-cover w-full h-full opacity-70">
+                                <video id="result-preview-video" src="" class="hidden-view object-cover w-full h-full opacity-70"></video>
+                            </div>
+                        </div>
+
+                        <!-- Columna Derecha: Análisis -->
+                        <div class="lg:col-span-2 space-y-6">
+                            <!-- Veredicto -->
+                            <div class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl shadow-sm p-6 text-white">
+                                <div class="flex items-center gap-3 mb-3">
+                                    <i data-lucide="trending-up" class="w-6 h-6 text-blue-200"></i>
+                                    <h4 class="text-lg font-bold">Veredicto del Algoritmo</h4>
+                                </div>
+                                <p id="result-verdict" class="text-blue-50 leading-relaxed text-lg italic"></p>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Puntos Fuertes -->
+                                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                                        <i data-lucide="check-circle-2" class="w-5 h-5 text-green-500"></i>
+                                        <h4 class="font-bold text-slate-800">Puntos Fuertes</h4>
+                                    </div>
+                                    <ul id="list-strengths" class="space-y-4"></ul>
+                                </div>
+
+                                <!-- Mejoras -->
+                                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                    <div class="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+                                        <i data-lucide="alert-circle" class="w-5 h-5 text-orange-500"></i>
+                                        <h4 class="font-bold text-slate-800">Oportunidades de Mejora</h4>
+                                    </div>
+                                    <ul id="list-improvements" class="space-y-4"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- LOGICA JAVASCRIPT -->
+    <script>
+        // --- CONFIGURACIÓN ---
+        const apiKey = ""; // API Key inyectada por el entorno si existe.
+
+        // --- DATOS SIMULADOS ---
+        const META_UPDATES = [
+            { id: 1, date: 'Mayo 2026', category: 'Algoritmo', title: 'Advantage+ Creative 3.0: Video Dinámico', content: 'Meta ha implementado la generación automática de variaciones de video a partir de imágenes estáticas dentro de las campañas Advantage+. El algoritmo ahora prioriza creatividades que utilizan esta función, reduciendo el CPA hasta en un 15%.', impact: 'Alto' },
+            { id: 2, date: 'Abril 2026', category: 'Políticas', title: 'Nuevas restricciones para promesas de ingresos', content: 'El sistema de revisión automática ahora utiliza un modelo de lenguaje avanzado para detectar promesas de "hazte rico rápido" o garantías de ROI. Violar esto resulta en restricción inmediata de la cuenta.', impact: 'Crítico' },
+            { id: 3, date: 'Marzo 2026', category: 'Formatos', title: 'Reels Ads: Regla de 3 segundos estricta', content: 'Datos recientes indican que los Reels Ads que no presentan un "hook" visual fuerte en los primeros 2.5 segundos tienen una tasa de abandono del 89%. Se recomienda usar subtítulos nativos.', impact: 'Medio' },
+            { id: 4, date: 'Febrero 2026', category: 'Atribución', title: 'Modelado Estadístico Post-iOS 19', content: 'Con las nuevas actualizaciones de privacidad, Meta ha mejorado su Conversions API (CAPI). Ahora es obligatorio enviar eventos con un Event Match Quality superior a 6.0.', impact: 'Alto' }
+        ];
+
+        // --- VARIABLES GLOBALES ---
+        let currentFile = null;
+        let fileType = null;
+        let isAnalyzing = false;
+
+        // --- REFERENCIAS DOM ---
+        const navAnalyzer = document.getElementById('nav-analyzer');
+        const navUpdates = document.getElementById('nav-updates');
+        const viewAnalyzer = document.getElementById('view-analyzer');
+        const viewUpdates = document.getElementById('view-updates');
+        const headerTitle = document.getElementById('header-title');
+        const headerDesc = document.getElementById('header-desc');
+
+        const uploadState = document.getElementById('upload-state');
+        const previewState = document.getElementById('preview-state');
+        const resultsState = document.getElementById('results-state');
+        const analyzerMainContainer = document.getElementById('analyzer-main-container');
+        
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const previewVideo = document.getElementById('preview-video');
+        const previewFilename = document.getElementById('preview-filename');
+        const previewIcon = document.getElementById('preview-icon');
+        
+        const btnReset = document.getElementById('btn-reset');
+        const btnAnalyze = document.getElementById('btn-analyze');
+        const btnAnalyzeAnother = document.getElementById('btn-analyze-another');
+        const iconZap = document.getElementById('icon-zap');
+        const iconLoader = document.getElementById('icon-loader');
+        const textAnalyze = document.getElementById('text-analyze');
+        
+        const errorBanner = document.getElementById('error-banner');
+        const errorText = document.getElementById('error-text');
+
+        // Referencias Resultados
+        const radialProgress = document.getElementById('radial-progress');
+        const resultScore = document.getElementById('result-score');
+        const resultScoreText = document.getElementById('result-score-text');
+        const resultVerdict = document.getElementById('result-verdict');
+        const listStrengths = document.getElementById('list-strengths');
+        const listImprovements = document.getElementById('list-improvements');
+        const resultPreviewImg = document.getElementById('result-preview-img');
+        const resultPreviewVideo = document.getElementById('result-preview-video');
+
+        // --- INICIALIZACIÓN ---
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderUpdates();
+        });
+
+        // --- NAVEGACIÓN ---
+        navAnalyzer.addEventListener('click', () => switchTab('analyzer'));
+        navUpdates.addEventListener('click', () => switchTab('updates'));
+
+        function switchTab(tab) {
+            if (tab === 'analyzer') {
+                navAnalyzer.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-blue-600 text-white shadow-md";
+                navUpdates.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 text-slate-300";
+                viewAnalyzer.classList.remove('hidden-view');
+                viewUpdates.classList.add('hidden-view');
+                headerTitle.textContent = "Analizador de Creatividades IA";
+                headerDesc.textContent = "Sube tu imagen o video y descubre la probabilidad de que sea un anuncio ganador.";
+            } else {
+                navUpdates.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors bg-blue-600 text-white shadow-md";
+                navAnalyzer.className = "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 text-slate-300";
+                viewUpdates.classList.remove('hidden-view');
+                viewAnalyzer.classList.add('hidden-view');
+                headerTitle.textContent = "Hub de Actualizaciones Meta";
+                headerDesc.textContent = "Mantente al día con los cambios del algoritmo y mejores prácticas.";
+            }
+        }
+
+        // --- RENDERIZAR ACTUALIZACIONES ---
+        function renderUpdates() {
+            viewUpdates.innerHTML = META_UPDATES.map(update => {
+                const badgeColor = update.impact === 'Crítico' ? 'bg-red-100 text-red-700' : 
+                                  update.impact === 'Alto' ? 'bg-orange-100 text-orange-700' : 'bg-yellow-100 text-yellow-700';
+                return `
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-3 py-1 rounded-full">${update.category}</span>
+                            <span class="text-xs font-bold px-2 py-1 rounded-md ${badgeColor}">Impacto: ${update.impact}</span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2 text-slate-900">${update.title}</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">${update.content}</p>
+                        <div class="flex items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-100">
+                            <span>Actualizado: ${update.date}</span>
+                            <button class="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-1">
+                                Leer documentación <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // --- MANEJO DE ARCHIVOS (DRAG & DROP) ---
+        uploadState.addEventListener('click', () => fileInput.click());
+        uploadState.addEventListener('dragover', (e) => { e.preventDefault(); uploadState.classList.add('bg-blue-100'); });
+        uploadState.addEventListener('dragleave', () => { uploadState.classList.remove('bg-blue-100'); });
+        uploadState.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadState.classList.remove('bg-blue-100');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            hideError();
+            if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                showError("Por favor, sube únicamente un archivo de imagen (JPG/PNG) o video (MP4).");
+                return;
+            }
+
+            currentFile = file;
+            fileType = file.type.startsWith('image/') ? 'image' : 'video';
+            const objectUrl = URL.createObjectURL(file);
+            previewFilename.textContent = file.name;
+
+            // Ocultar upload, mostrar preview
+            uploadState.classList.add('hidden-view');
+            previewState.classList.remove('hidden-view');
+
+            if (fileType === 'image') {
+                previewImg.src = objectUrl;
+                previewImg.classList.remove('hidden-view');
+                previewVideo.classList.add('hidden-view');
+                previewIcon.setAttribute('data-lucide', 'image');
+            } else {
+                previewVideo.src = objectUrl;
+                previewVideo.classList.remove('hidden-view');
+                previewImg.classList.add('hidden-view');
+                previewIcon.setAttribute('data-lucide', 'film');
+            }
+            lucide.createIcons();
+        }
+
+        // --- BOTONES ANALIZADOR ---
+        btnReset.addEventListener('click', resetAnalyzer);
+        btnAnalyzeAnother.addEventListener('click', resetAnalyzer);
+        
+        btnAnalyze.addEventListener('click', async () => {
+            if (!currentFile || isAnalyzing) return;
+            setLoading(true);
+
+            try {
+                if (fileType === 'image') {
+                    await analyzeWithAPI(currentFile);
+                } else {
+                    await simulateAnalysis('video');
+                }
+            } catch (error) {
+                console.warn("Fallo la API real, simulando...", error);
+                await simulateAnalysis('image');
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // --- LÓGICA DE ANÁLISIS ---
+        function analyzeWithAPI(file) {
+            return new Promise((resolve, reject) => {
+                if (!apiKey) return reject("No API Key"); // Forzamos simulación si no hay key
+
+                const reader = new FileReader();
+                reader.onloadend = async () => {
+                    const base64Data = reader.result.split(',')[1];
+                    const prompt = `Actúa como un Media Buyer experto y estratega creativo para Meta Ads.
+                    Analiza esta imagen que se usará como creatividad publicitaria.
+                    Devuelve estrictamente un objeto JSON en Español:
+                    {
+                      "probability": [número del 0 al 100],
+                      "strengths": [arreglo de 3 strings cortos con puntos fuertes],
+                      "improvements": [arreglo de 2 strings cortos con mejoras],
+                      "verdict": [string corto con veredicto]
+                    }`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: file.type, data: base64Data } }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    };
+
+                    try {
+                        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        
+                        const data = await res.json();
+                        if (data.candidates && data.candidates[0].content.parts[0].text) {
+                            showResults(JSON.parse(data.candidates[0].content.parts[0].text));
+                            resolve();
+                        } else {
+                            reject("Respuesta inválida");
+                        }
+                    } catch (e) { reject(e); }
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function simulateAnalysis(type) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const probability = type === 'video' ? Math.floor(Math.random() * 30) + 65 : Math.floor(Math.random() * 40) + 55;
+                    const result = {
+                        probability: probability,
+                        strengths: type === 'video' 
+                            ? ["Hook dinámico en los primeros 3 segundos.", "Formato 9:16 ideal para Reels.", "Excelente demostración del producto."] 
+                            : ["Contraste visual que detiene el scroll.", "Propuesta de valor clara.", "Cumple regla de <20% de texto."],
+                        improvements: type === 'video'
+                            ? ["Añadir subtítulos obligatoriamente.", "Acortar duración a 15 segundos."]
+                            : ["Botón CTA necesita mayor contraste.", "Añadir prueba social."],
+                        verdict: type === 'video' 
+                            ? "Video persuasivo. Con subtítulos maximizará la retención y bajará el CPA." 
+                            : "Creatividad sólida. Ideal para remarketing, ajustar CTA para tráfico frío."
+                    };
+                    showResults(result);
+                    resolve();
+                }, 2500);
+            });
+        }
+
+        // --- RENDERIZAR RESULTADOS ---
+        function showResults(data) {
+            analyzerMainContainer.classList.add('hidden-view');
+            resultsState.classList.remove('hidden-view');
+
+            // Configurar mini-preview en resultados
+            if (fileType === 'image') {
+                resultPreviewImg.src = URL.createObjectURL(currentFile);
+                resultPreviewImg.classList.remove('hidden-view');
+                resultPreviewVideo.classList.add('hidden-view');
+            } else {
+                resultPreviewVideo.src = URL.createObjectURL(currentFile);
+                resultPreviewVideo.classList.remove('hidden-view');
+                resultPreviewImg.classList.add('hidden-view');
+            }
+
+            // Datos textuales
+            resultVerdict.textContent = `"${data.verdict}"`;
+            
+            listStrengths.innerHTML = data.strengths.map(s => `
+                <li class="flex items-start gap-3 text-sm text-slate-600">
+                    <div class="w-1.5 h-1.5 rounded-full bg-green-500 mt-1.5 shrink-0"></div>
+                    <span class="leading-relaxed">${s}</span>
+                </li>
+            `).join('');
+
+            listImprovements.innerHTML = data.improvements.map(i => `
+                <li class="flex items-start gap-3 text-sm text-slate-600">
+                    <div class="w-1.5 h-1.5 rounded-full bg-orange-500 mt-1.5 shrink-0"></div>
+                    <span class="leading-relaxed">${i}</span>
+                </li>
+            `).join('');
+
+            // Animación del gráfico radial
+            setTimeout(() => {
+                resultScore.textContent = `${data.probability}%`;
+                const offset = 251.2 - (251.2 * data.probability) / 100;
+                radialProgress.style.strokeDashoffset = offset;
+                
+                let color = '#ef4444'; // Rojo
+                let msg = 'Riesgo alto. Te recomendamos rediseñar basándote en las recomendaciones.';
+                if (data.probability >= 75) {
+                    color = '#22c55e'; // Verde
+                    msg = '¡Excelente! Esta creatividad tiene un alto potencial para escalar presupuesto.';
+                } else if (data.probability >= 50) {
+                    color = '#eab308'; // Amarillo
+                    msg = 'Potencial moderado. Aplica las mejoras sugeridas antes de lanzar.';
+                }
+                
+                radialProgress.setAttribute('stroke', color);
+                resultScoreText.textContent = msg;
+            }, 100);
+        }
+
+        // --- UTILIDADES ---
+        function setLoading(isLoading) {
+            isAnalyzing = isLoading;
+            btnAnalyze.disabled = isLoading;
+            btnReset.disabled = isLoading;
+            if (isLoading) {
+                iconZap.classList.add('hidden-view');
+                iconLoader.classList.remove('hidden-view');
+                textAnalyze.textContent = "Analizando variables...";
+            } else {
+                iconZap.classList.remove('hidden-view');
+                iconLoader.classList.add('hidden-view');
+                textAnalyze.textContent = "Generar Diagnóstico";
+            }
+        }
+
+        function resetAnalyzer() {
+            currentFile = null;
+            fileInput.value = '';
+            hideError();
+            
+            resultsState.classList.add('hidden-view');
+            analyzerMainContainer.classList.remove('hidden-view');
+            
+            previewState.classList.add('hidden-view');
+            uploadState.classList.remove('hidden-view');
+            
+            radialProgress.style.strokeDashoffset = 251.2;
+            resultScore.textContent = "0%";
+        }
+
+        function showError(msg) {
+            errorText.textContent = msg;
+            errorBanner.classList.remove('hidden-view');
+        }
+
+        function hideError() {
+            errorBanner.classList.add('hidden-view');
+        }
+
+    </script>
+</body>
+</html>
